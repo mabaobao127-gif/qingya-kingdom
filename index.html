@@ -1,20 +1,35 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#16265d">
-  <meta name="description" content="在四座小屋之间散步，写下今天的明信片。支持手机和电脑浏览器，游戏记录仅保存在本机。">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta property="og:title" content="晴芽王国 · 星灯广场">
-  <meta property="og:description" content="来四座小屋串门，点亮今天的窗灯吧。">
-  <meta property="og:image" content="https://mabaobao127-gif.github.io/qingya-kingdom/day.webp">
-  <title>晴芽王国 · 星灯广场</title>
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./play.css">
-  <script defer src="./home.js?v=1"></script>
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#272142">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:; connect-src https://qingya-kingdom-d8gajfuhn98183558-1574429280.ap-shanghai.app.tcloudbase.com/qingya; base-uri 'none'; form-action 'none'">
+<title>晴芽王国 · 长跑四组</title>
+<meta name="description" content="回到星灯广场，和家人见面，点亮今天的窗灯。">
+<link rel="icon" href="favicon.svg">
+
+<link rel="stylesheet" href="web.css?v=30a">
 </head>
 <body>
-  <main id="kingdom"><div class="splash">晴芽王国<noscript>请开启 JavaScript 以便游戏运行。</noscript></div></main>
-</body>
-</html>
+<main id="stage">
+<canvas id="world" aria-label="晴芽王国地图"></canvas>
+<section id="welcome">
+<form id="signin">
+<div class="kicker">✦　长 跑 四 组　✦</div>
+<h1>晴芽王国</h1>
+<p>四座小屋 · 每天点亮一盏灯</p>
+<label>成员账号<input id="account" autocomplete="username" autocapitalize="characters" maxlength="10" placeholder="例如 G4-01" required></label>
+<label>个人密码<input id="password" type="password" maxlength="90" autocomplete="current-password" placeholder="组长发给你的个人密码" required></label>
+<label class="remember"><input id="remember" type="checkbox" checked>在这台设备记住我 30 天</label>
+<button id="submit" type="submit">进入星灯广场</button>
+<div id="status" role="status" aria-live="polite"></div>
+<a href="local.html">查看旧版本机记录</a>
+</form>
+</section>
+<dialog id="editor"><form id="entry"><h2 id="promptTitle"></h2><textarea id="words" rows="4" required></textarea><div class="pair"><button type="button" id="cancel">取消</button><button type="submit">确定</button></div></form></dialog>
+<input hidden type="file" accept="image/*" id="attach">
+</main>
+<script src="bridge.js?v=30a"></script>
+<script src="online.js?v=30a"></script>
+</body></html>

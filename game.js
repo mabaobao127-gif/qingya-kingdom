@@ -84,18 +84,18 @@ function reset(a){
  data=a;me=data.me;day=ymd(now());world=demos();ready=true
  muted=read('muted'+('demo'),[]);status=read('status'+('demo'),'on')
  timer=read('timer'+('demo'),0);if(timer>now())setTimer(timer,read('studyBuddy',null));$('kingdom').classList.add('ready')
- setRoom(0,768,501);hud();if(!read('help1',false)){showHint();write('help1',true)}
+ setRoom(0,768,501);hud();if(!read('solo_introduction',false)){showHint();write('solo_introduction',true)}
 }
 function showHint(){
- $('assist').innerHTML=btn('hint','拖动摇杆走路　·　点身边的伙伴互动','hint')
+ $('assist').innerHTML=btn('hint','单机试玩 · 伙伴由系统模拟','hint')
  setTimeout(()=>{if($('assist').querySelector('.hint'))$('assist').innerHTML=''},5600)
 }
 function hud(){
  if(!me)return
- lamps();const count=world.filter(p=>p.id!==me.id).length+ +(status!=='hide')
+ lamps()
  $('who').innerHTML=`<i>${avatar(me.look)}</i><div><b>${html(me.name)}</b><small>${quota[me.g]?Array.from({length:quota[me.g]},(_,i)=>`<span style="opacity:${i<left()?1:.28}">${ic('heart')}</span>`).join(''):'管理席'}<u>试玩</u></small></div>`
  $('where').innerHTML=`${ic(isNight()?'moon':'sun')}<b>${room?H[room-1]:'星灯广场'}</b>`
- $('right').innerHTML=btn('online',`<i class="dot"></i>${count}<span> 角色</span>`,'online','aria-label="试玩伙伴"')+btn('menu',ic('more'),'round','aria-label="菜单"')
+ $('right').innerHTML=btn('online','模拟','online','aria-label="试玩伙伴"')+btn('menu',ic('more'),'round','aria-label="菜单"')
  const action=room?'打卡墙':me.g===4?'查打卡':card(me.id)?'看打卡':'去打卡'
  $('write').innerHTML=ic(room||card(me.id)?'book':'quill')+'<span>'+action+'</span>'
  $('mail').classList.toggle('new',!!letters().find(z=>z.at>read('lastMail'+me.id,0)))
@@ -575,11 +575,11 @@ function menu(){
  <p class="sub">模拟伙伴会自动回应。打卡只保存在当前浏览器，不会上传或同步给其他人。<br>北京时间 ${cnTime(now())}　${day}</p>`,'menu')
 }
 function profile(){
- panel('我的角色',mini(me,H[me.g]+'　'+F[me.g])+'<h3>选择造型</h3><div class="looks">'+looks.map((_,i)=>btn('look:'+i,avatar(i),'look '+(me.look===i?'active':''),'aria-label="造型'+(i+1)+'"')).join('')+'</div><h3>我的在线状态</h3><div class="chips">'+['在线','勿扰','隐身'].map((n,i)=>btn('status:'+i,n,'chip '+(status===['on','quiet','hide'][i]?'active':''))).join('')+'</div>'+(`<h3>切换试玩家庭</h3><div class="grid">${F.slice(0,4).map((v,i)=>btn('family:'+i,v,i===me.g?'primary':'soft')).join('')}</div>`)+btn('menu','王国手册','soft wide'),'profile')
+ panel('我的角色',mini(me,H[me.g]+'　'+F[me.g])+'<h3>选择造型</h3><div class="looks">'+looks.map((_,i)=>btn('look:'+i,avatar(i),'look '+(me.look===i?'active':''),'aria-label="造型'+(i+1)+'"')).join('')+'</div><h3>试玩互动状态</h3><div class="chips">'+['互动','勿扰','隐身'].map((n,i)=>btn('status:'+i,n,'chip '+(status===['on','quiet','hide'][i]?'active':''))).join('')+'</div>'+(`<h3>切换试玩家庭</h3><div class="grid">${F.slice(0,4).map((v,i)=>btn('family:'+i,v,i===me.g?'primary':'soft')).join('')}</div>`)+btn('menu','王国手册','soft wide'),'profile')
 }
 function online(){
  const people=world.filter(p=>p.id!==me.id)
- panel('试玩伙伴',`<p class="sub">镜头只显示同场最近 3 人。试玩中的伙伴为模拟角色。</p><div class="card">${people.length?people.sort((a,b)=>Number(b.room===room)-Number(a.room===room)).map(p=>mini(person(p.id),(p.room?H[p.room-1]:H[4])+'　'+(p.status==='focus'?'专注中':p.status==='quiet'?'勿扰':'在线'),btn('peer:'+p.id,'互动','chip'))).join(''):'现在很安静，去逛逛打卡墙吧。'}</div>${btn('wall','去串门','primary wide')}`,'online')
+ panel('试玩伙伴',`<p class="sub">镜头只显示同场最近 3 人。试玩中的伙伴为模拟角色。</p><div class="card">${people.length?people.sort((a,b)=>Number(b.room===room)-Number(a.room===room)).map(p=>mini(person(p.id),(p.room?H[p.room-1]:H[4])+'　'+(p.status==='focus'?'模拟阅读':'模拟伙伴'),btn('peer:'+p.id,'互动','chip'))).join(''):'现在很安静，去逛逛打卡墙吧。'}</div>${btn('wall','去串门','primary wide')}`,'online')
 }
 const moveIcons={
  wave:'<path d="M6 21q-3-4 0-8l5-8q2-1 2 1l-3 7 6-10q3-1 2 2l-5 9 7-9q3-1 2 2l-6 9 6-6q3 0 1 3l-7 10Q9 30 6 21Z" fill="#ffdc98"/><path d="M2 10Q1 4 7 2M23 23l3-4" stroke="#c16822"/>',
@@ -593,7 +593,7 @@ function peer(id){
  const p=world.find(x=>x.id===id),c=card(id),user=person(id),same=p&&p.room===room,near=same&&dist(pos,p)<=355
  const busy=p?.status!=='on'||timer>now()||status!=='on'||muted.includes(id)
  const choices=Object.keys(moveIcons).map(k=>btn(k+':'+id,`<svg viewBox="0 0 28 28" fill="none" stroke="#643449" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${moveIcons[k]}</svg>${gestureText[k]}`,'gesture '+k,busy||(!near&&k!=='wave')||!same?'disabled':'')).join('')
- const note=!near?'先去对方身边，再一起做动作。':muted.includes(id)?'取消静音后可以互动。':busy?'双方都在线且空闲时可以互动。':'试玩伙伴会自动回应。'
+ const note=!near?'先去对方身边，再一起做动作。':muted.includes(id)?'取消静音后可以互动。':busy?'双方都在线且空闲时可以互动。':'这是模拟角色，会自动回应。'
  const links=p?`<div class="moves">${choices}</div><p class="sub">${note}</p><div class="grid">${btn('follow:'+id,'去找对方',near?'soft':'primary')}${btn('speak','发个气泡')}</div>`:''
  panel('伙伴名片',mini(user,F[user.g]+'　'+(p?(p.room?H[p.room-1]:H[4]):'暂时离线'))+links+(c?postUI(c):'<p class="empty">今天还没有发卡，晚点再来看看吧。</p>')+btn('mute:'+id,muted.includes(id)?'取消静音':'静音此人','text'),'peer',id)
 }
@@ -660,7 +660,7 @@ function eventPose(z){
 async function send(action,target){
  if(sending||activePair)return
  const response=['accept','no','cancel'].includes(action)
- if(status!=='on'||timer>now())return toast('请先恢复在线状态')
+ if(status!=='on'||timer>now())return toast('请先恢复互动状态')
  if(response&&!invitation)return
  if(!response&&invitation)return toast('先回应现在的邀请吧')
  const p=world.find(o=>o.id===target)
